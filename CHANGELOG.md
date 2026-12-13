@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+
+### 🗃️ API changes
+
+- export types CurlItem, HTTP_OPTS, HTTP
+
+### ⚙️ chore
+
+- fix issue templates
+
 ## 2.0.7
 
 ### 🐛 bug fixes

@@ -179,3 +179,4 @@ export const getResponse = (url: URI, options: HTTP_OPTS = OPTS): CurlItem => {
 
 // API
 export const isHttp = (value: any) => isType(value, 'HTTP');
+export type { CurlItem, HTTP_OPTS, HTTP } from './index.d';

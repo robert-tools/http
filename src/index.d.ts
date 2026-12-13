@@ -1,8 +1,8 @@
 /**
  * 🧩 types for HTTP
  * @module backend/_shared/HTTP
- * @version 2.0.7
- * @date 2026-10-11
+ * @version 2.1.0
+ * @date 2026-12-13
  * @lastModified 2026-10-15
  * @license MIT
  * @author Robert Willemelis <github.com/willi84>
@@ -72,3 +72,7 @@ export type MOCK_CONFIG = {
         content?: string;
     };
 };
+
+export type HTTP = HTTP;
+export type HTTP_OPTS = HTTP_OPTS;
+export type CurlItem = CurlItem;
