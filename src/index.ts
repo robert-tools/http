@@ -2,8 +2,8 @@
  * 🎯 A utility class for http handling
  * @module backend/_shared/HTTP
  * @example getResponse('https://www.domain.de');
- * @version 2.0.7
- * @date 2026-10-11
+ * @version 2.1.1
+ * @date 2026-12-16
  * @license MIT
  * @author Robert Willemelis <github.com/willi84>
  */
@@ -152,14 +152,22 @@ export const getResponse = (url: URI, options: HTTP_OPTS = OPTS): CurlItem => {
     const allOptions = { ...defaultOptions, ...options };
     const curlOpts = getCurlOpts(allOptions);
     const time = isMock ? 23 : new Date().getTime() - start;
-    const rawData = curl(url, curlOpts); // run commmand
+    let requestUrl: string = url;
+    if (url.startsWith('//')) {
+        requestUrl = requestUrl.replace(/^\/\//, '');
+        LOG.DEBUG(`URL starts with '//', removed for curl`);
+    }
+    const rawData = curl(requestUrl, curlOpts); // run commmand
     // break if no valid HTTP response is received
     if (!isType(rawData, 'HTTP')) {
         const raw = rawData.toLowerCase();
         if (raw.indexOf('connection refused') !== -1) {
             showLog && LOG.OK(`no host found: ${rawData}`);
         } else {
-            showLog && LOG.FAIL(`Invalid HTTP response: ${rawData}`);
+            if (showLog) {
+                LOG.FAIL(`Invalid HTTP response`);
+                LOG.DEBUG(`url: "${url}"\ndata: "${rawData.trim()}"`);
+            }
             return getDefaultResponse(start, isMock); // fallback
         }
     }

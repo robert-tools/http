@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+### 🐛 bug fixes
+
+- handling url with leading double slashes (//) like `//example.com`
+
 ## 2.1.0
 
 ### 🗃️ API changes

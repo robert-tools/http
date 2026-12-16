@@ -1,8 +1,8 @@
 /**
  * 🧪 Testing module HTTP
  * @module backend/_shared/HTTP
- * @version 2.1.0
- * @date 2026-12-13
+ * @version 2.1.1
+ * @date 2026-12-16
  * @license MIT
  * @author Robert Willemelis <github.com/willi84>
  */
@@ -176,13 +176,18 @@ describe('CLASS: HTTP', () => {
                 spy.mockRestore();
             });
             it('should log a failure for invalid domain', () => {
-                const spy = jest.spyOn(LOG, 'FAIL');
+                const spyFail = jest.spyOn(LOG, 'FAIL');
+                const spyDebug = jest.spyOn(LOG, 'DEBUG');
                 const DOMAIN = INVALID_HTTP;
                 const opts = { forwarding: true, timeout: 70, showLog: true };
                 expect(FN(`${DOMAIN}`, opts)).toEqual('0');
-                const expectedMessage = `Invalid HTTP response: `;
-                expect(spy).toHaveBeenCalledWith(expectedMessage);
-                spy.mockRestore();
+                const expectedMessageFail = `Invalid HTTP response`;
+                expect(spyFail).toHaveBeenCalledWith(expectedMessageFail);
+                const expectedMessageDebug = `url: "${DOMAIN}"\ndata: ""`;
+                expect(spyFail).toHaveBeenCalledWith(expectedMessageFail);
+                expect(spyDebug).toHaveBeenCalledWith(expectedMessageDebug);
+                spyFail.mockRestore();
+                spyDebug.mockRestore();
             });
             it('should not log a failure for invalid domain', () => {
                 const spy = jest.spyOn(LOG, 'FAIL');
@@ -272,13 +277,16 @@ describe('CLASS: HTTP', () => {
         const opts = { isMock: true };
         // const opts = { noLastLocation: true, isMock: true };
         let mockCommand: jest.SpyInstance;
-        let spy: jest.SpyInstance;
+        let spyFail: jest.SpyInstance;
+        let spyDebug: jest.SpyInstance;
         beforeEach(() => {
-            spy = jest.spyOn(LOG, 'FAIL');
+            spyFail = jest.spyOn(LOG, 'FAIL');
+            spyDebug = jest.spyOn(LOG, 'DEBUG');
             mockCommand = spyOnURLs(mockConfig);
         });
         afterEach(() => {
-            spy.mockRestore();
+            spyFail.mockRestore();
+            spyDebug.mockRestore();
             mockCommand.mockRestore();
         });
         describe('base function', () => {
@@ -291,6 +299,18 @@ describe('CLASS: HTTP', () => {
                 const URL = `https://www.${DOMAIN_200}`;
                 const EXPECTED = _httpItem(URL, { content: CONTENT_301 }, opts);
                 expect(FN(URL, opts)).toEqual(EXPECTED);
+            });
+            it('[301] should normalize //', () => {
+                const URL = `//${DOMAIN_200}`;
+                const result = FN(URL, opts);
+
+                expect(result.status).toBe('301');
+                expect(result.content).toBe(CONTENT_301);
+                expect(result.header.lastLocation).toBe(URL);
+
+                expect(mockCommand).toHaveBeenCalledWith(
+                    `curl -H "User-Agent: nodejs" -s -i "${DOMAIN_200}"`
+                );
             });
             it('[301] should return http item with content but different header', () => {
                 const URL = DOMAIN_200;
@@ -352,7 +372,7 @@ describe('CLASS: HTTP', () => {
                 const EXPECTED = _httpItem(URL2, { content, status: 0 }, opts);
                 EXPECTED.time = expect.any(Number); // mocking
                 const result = FN(URL2, opts);
-                expect(spy).toHaveBeenCalled();
+                expect(spyFail).toHaveBeenCalled();
                 expect(result).toEqual(EXPECTED);
             });
             it('[0] should return 0 and no log when no valid HTTP response', () => {
@@ -361,15 +381,17 @@ describe('CLASS: HTTP', () => {
                 const EXPECTED = _http(0, { content, success: false });
                 expect(FN(URL)).toEqual(EXPECTED);
                 const error = `Invalid HTTP response: ${HTTP_UNKNOWN_HOST + ' ' + URL}\n`;
-                expect(spy).not.toHaveBeenCalledWith(error);
+                expect(spyFail).not.toHaveBeenCalledWith(error);
             });
             it('[0] should return 0 and log when no valid HTTP response', () => {
                 const URL = 'invalid-http';
                 const content = '';
                 const EXPECTED = _http(0, { content, success: false });
                 expect(FN(URL, { showLog: true })).toEqual(EXPECTED);
-                const error = `Invalid HTTP response: ${HTTP_UNKNOWN_HOST + ' ' + URL}\n`;
-                expect(spy).toHaveBeenCalledWith(error);
+                const error = `Invalid HTTP response`;
+                const debug = `url: "${URL}"\ndata: "${HTTP_UNKNOWN_HOST} ${URL}"`;
+                expect(spyFail).toHaveBeenCalledWith(error);
+                expect(spyDebug).toHaveBeenCalledWith(debug);
             });
         });
         describe('url specific', () => {
